@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ウルトラクイズ一次予選 ○×勝ち残り</title>
+<meta name="description" content="アメリカ横断ウルトラクイズの一次予選（○×クイズ）を再現した勝ち残りクイズ。不正解者は脱落して観戦へ、正解者だけが次の問題へ進みます。">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --purple:#46178f; --purple-dark:#2e0f5e; --blue:#1368ce; --red:#e21b3c;
+    --yellow:#d89e00; --green:#26890c; --ink:#1a1a2e; --muted:#6b6b7b;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+    background:var(--purple); color:#fff; min-height:100dvh; overflow-x:hidden;
+  }
+  /* Kahoot風の背景図形 */
+  body::before, body::after{
+    content:""; position:fixed; z-index:0; pointer-events:none; opacity:.16;
+  }
+  body::before{
+    width:70vmax; height:70vmax; border-radius:50%; background:#fff;
+    top:-38vmax; right:-24vmax;
+  }
+  body::after{
+    width:56vmax; height:56vmax; background:#fff;
+    bottom:-34vmax; left:-20vmax; transform:rotate(24deg); border-radius:6vmax;
+  }
+  #app{ position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:14px 14px 48px; }
+  .hidden{ display:none !important; }
+
+  header.top{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 2px 14px;
+  }
+  .logo{ font-weight:900; font-size:clamp(18px,4.5vw,26px); letter-spacing:.04em; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .logo small{ display:block; font-size:11px; font-weight:700; letter-spacing:.32em; opacity:.85; }
+  .icon-btn{
+    background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:10px;
+    padding:9px 13px; font-weight:800; font-size:14px; cursor:pointer;
+  }
+  .icon-btn:active{ transform:translateY(2px); }
+
+  .card{
+    background:#fff; color:var(--ink); border-radius:14px; padding:22px;
+    box-shadow:0 6px 0 rgba(0,0,0,.22);
+  }
+  h1.title{
+    text-align:center; font-size:clamp(30px,8vw,54px); line-height:1.15; margin:18px 0 4px;
+    font-weight:900; text-shadow:0 4px 0 rgba(0,0,0,.28);
+  }
+  .subtitle{ text-align:center; font-weight:800; opacity:.92; margin:0 0 22px; font-size:clamp(14px,3.6vw,18px); }
+  .home-card{ max-width:520px; margin:0 auto; }
+  label.field{ display:block; font-weight:800; font-size:14px; margin:14px 0 6px; color:var(--ink); }
+  label.field:first-child{ margin-top:0; }
+  input[type=text], input[type=number], select{
+    width:100%; padding:14px; font-size:18px; font-weight:700; text-align:center;
+    border:2px solid #cfcfda; border-radius:10px; outline:none; color:var(--ink); background:#fff;
+  }
+  input:focus, select:focus{ border-color:var(--purple); }
+  #join-pin{ font-size:30px; letter-spacing:.35em; text-indent:.35em; }
+  .btn{
+    display:block; width:100%; border:0; border-radius:10px; cursor:pointer;
+    padding:16px 14px; font-size:19px; font-weight:900; color:#fff; margin-top:12px;
+    box-shadow:0 5px 0 rgba(0,0,0,.32); transition:transform .05s, box-shadow .05s, filter .15s;
+  }
+  .btn:hover{ filter:brightness(1.07); }
+  .btn:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.32); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn.dark{ background:#333; } .btn.blue{ background:var(--blue); }
+  .btn.red{ background:var(--red); } .btn.green{ background:var(--green); }
+  .btn.yellow{ background:var(--yellow); } .btn.purple{ background:var(--purple); }
+  .btn.ghost{ background:#eeeef4; color:var(--ink); box-shadow:0 5px 0 #c9c9d6; }
+  .btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .btn-row .btn{ margin-top:12px; }
+  .divider{ display:flex; align-items:center; gap:12px; margin:20px 0 2px; color:var(--muted); font-weight:800; font-size:13px; }
+  .divider::before,.divider::after{ content:""; flex:1; height:2px; background:#e4e4ee; border-radius:2px; }
+  .settings{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .settings select{ font-size:16px; padding:11px 6px; }
+  .note{ font-size:13px; color:var(--muted); line-height:1.65; margin:14px 2px 0; }
+  .status{ text-align:center; font-weight:800; min-height:1.4em; margin:12px 0 0; }
+  .status.err{ color:var(--red); }
+
+  /* ロビー */
+  .pin-box{ text-align:center; margin:8px 0 18px; }
+  .pin-box .pin-label{ font-weight:900; letter-spacing:.2em; font-size:14px; opacity:.9; }
+  .pin-box .pin{
+    display:inline-block; background:#fff; color:var(--ink); font-weight:900;
+    font-size:clamp(44px,13vw,84px); letter-spacing:.14em; text-indent:.14em;
+    padding:8px 26px 12px; border-radius:16px; box-shadow:0 7px 0 rgba(0,0,0,.25); line-height:1.1;
+  }
+  .lobby-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .lobby-head h2{ margin:0; font-size:22px; }
+  .count-pill{ background:var(--purple); color:#fff; font-weight:900; border-radius:999px; padding:5px 14px; font-size:15px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; min-height:44px; }
+  .chip{
+    color:#fff; font-weight:900; font-size:17px; padding:9px 16px; border-radius:9px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25); animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .chip.cpu{ opacity:.92; } .chip.me{ outline:3px solid #fff; outline-offset:2px; }
+  @keyframes pop{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  .waiting{ text-align:center; font-size:22px; font-weight:900; padding:26px 10px; }
+  .waiting .dots::after{ content:""; animation:dots 1.4s steps(4) infinite; }
+  @keyframes dots{ 0%{content:"";} 25%{content:".";} 50%{content:"..";} 75%{content:"...";} }
+
+  /* ゲーム */
+  .game-top{ display:flex; align-items:stretch; gap:10px; margin-bottom:12px; }
+  .timer-circle{
+    flex:0 0 auto; width:76px; height:76px; border-radius:50%; background:var(--purple-dark);
+    display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;
+    border:5px solid #fff; box-shadow:0 5px 0 rgba(0,0,0,.25);
+  }
+  .timer-circle.low{ background:var(--red); animation:pulse .5s infinite alternate; }
+  @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.09);} }
+  .game-stats{ flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat{
+    background:rgba(255,255,255,.16); border-radius:12px; padding:8px 6px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .stat b{ font-size:clamp(19px,5vw,27px); line-height:1.1; }
+  .stat span{ font-size:11.5px; font-weight:800; opacity:.88; letter-spacing:.06em; }
+  .timer-bar-wrap{ height:10px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin-bottom:12px; }
+  #timer-bar{ height:100%; width:100%; background:#fff; border-radius:99px; transition:width .12s linear; }
+  .question-card{ text-align:center; padding:26px 20px; }
+  .q-meta{ font-weight:900; color:var(--purple); letter-spacing:.14em; font-size:14px; }
+  #question-text{ font-size:clamp(23px,5.6vw,38px); font-weight:900; line-height:1.45; margin:10px 0 2px; }
+  .phase-banner{
+    text-align:center; font-weight:900; font-size:clamp(17px,4.6vw,23px);
+    margin:16px 0 4px; min-height:1.5em; text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  .phase-banner.good{ color:#9be15d; } .phase-banner.bad{ color:#ffb3c1; }
+
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .tile{
+    border:0; cursor:pointer; color:#fff; border-radius:14px; min-height:172px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    box-shadow:0 7px 0 rgba(0,0,0,.32); transition:transform .06s, box-shadow .06s, opacity .25s, filter .25s;
+    font-family:inherit; padding:16px 8px; position:relative;
+  }
+  .tile:active:not(:disabled){ transform:translateY(5px); box-shadow:0 2px 0 rgba(0,0,0,.32); }
+  .tile.maru{ background:var(--blue); } .tile.batsu{ background:var(--red); }
+  .tile .shape{ font-size:22px; line-height:1; opacity:.95; }
+  .tile .symbol{ font-size:clamp(64px,17vw,104px); font-weight:900; line-height:1.05; }
+  .tile .word{ font-size:19px; font-weight:900; letter-spacing:.24em; text-indent:.24em; }
+  .tile .tile-count{
+    position:absolute; top:12px; right:12px; background:rgba(0,0,0,.32); color:#fff;
+    font-weight:900; font-size:17px; border-radius:999px; padding:3px 13px;
+  }
+  .tile:disabled{ cursor:default; }
+  .tile.picked{ outline:5px solid #fff; outline-offset:-5px; }
+  .tile.dim{ opacity:.28; filter:grayscale(.7); }
+  .tile.correct{ outline:6px solid #ffd60a; outline-offset:-6px; animation:correctPop .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes correctPop{ 0%{ transform:scale(1);} 45%{ transform:scale(1.045);} 100%{ transform:scale(1);} }
+
+  .dist{ margin-top:16px; }
+  .dist-row{ display:grid; grid-template-columns:44px 1fr 52px; align-items:center; gap:10px; margin-top:8px; font-weight:900; }
+  .dist-track{ height:26px; background:rgba(255,255,255,.2); border-radius:8px; overflow:hidden; }
+  .dist-fill{ height:100%; width:0%; transition:width .45s ease; border-radius:8px; }
+  .dist-fill.maru{ background:var(--blue); } .dist-fill.batsu{ background:var(--red); }
+  .dist-row .sym{ font-size:24px; text-align:center; }
+  .dist-row .num{ text-align:right; font-size:18px; }
+
+  .roster{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  .roster .card{ padding:16px; }
+  .roster h3{ margin:0 0 10px; font-size:16px; }
+  .roster ul{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:7px; }
+  .roster li{
+    font-weight:800; font-size:14.5px; padding:5px 11px; border-radius:8px; color:#fff;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .roster .out li{ background:#8d8da3 !important; text-decoration:line-through; opacity:.75; }
+  .roster .empty{ color:var(--muted); font-weight:700; font-size:14px; }
+  .host-controls{ max-width:520px; margin:18px auto 0; }
+
+  /* 結果 */
+  .result-card{ max-width:640px; margin:10px auto 0; text-align:center; }
+  .result-card h2{ font-size:clamp(28px,7vw,42px); margin:4px 0 6px; font-weight:900; }
+  .result-card p{ color:var(--muted); font-weight:700; line-height:1.7; margin:6px 0; }
+  .winners{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:18px 0 6px; }
+  .winner-chip{
+    background:var(--yellow); color:#fff; font-weight:900; font-size:20px;
+    padding:12px 20px; border-radius:11px; box-shadow:0 5px 0 rgba(0,0,0,.28);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  .final-list{ text-align:left; margin:18px 0 4px; }
+  .final-list h3{ font-size:15px; margin:14px 0 8px; color:var(--ink); }
+  .final-list ul{ list-style:none; margin:0; padding:0; }
+  .final-list li{
+    display:flex; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:9px;
+    font-weight:800; background:#f2f2f8; margin-top:6px;
+  }
+  .final-list li span:last-child{ color:var(--muted); font-size:13.5px; white-space:nowrap; }
+  footer{ text-align:center; font-size:12.5px; opacity:.75; margin-top:34px; line-height:1.7; }
+  #confetti{ position:fixed; inset:0; z-index:5; pointer-events:none; }
+  @media (max-width:560px){
+    .settings{ grid-template-columns:1fr 1fr 1fr; gap:7px; }
+    .roster{ grid-template-columns:1fr; }
+    .tile{ min-height:148px; }
+    .timer-circle{ width:62px; height:62px; font-size:26px; border-width:4px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" class="hidden"></canvas>
+<div id="app">
+  <header class="top">
+    <div class="logo"><small>AMERICA OUDAN</small>ウルトラクイズ一次予選</div>
+    <div>
+      <button class="icon-btn" id="sound-btn" type="button">音: ON</button>
+      <button class="icon-btn hidden" id="leave-btn" type="button">退出</button>
+    </div>
+  </header>
+
+  <!-- ホーム -->
+  <section id="screen-home">
+    <h1 class="title">○× 勝ち残りクイズ</h1>
+    <p class="subtitle">間違えたら脱落。正解者だけが次の問題へ。</p>
+    <div class="card home-card">
+      <label class="field" for="player-name">ニックネーム</label>
+      <input type="text" id="player-name" maxlength="12" value="挑戦者" autocomplete="off">
+
+      <div class="divider">部屋に入る</div>
+      <label class="field" for="join-pin">ゲームPIN</label>
+      <input type="text" id="join-pin" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+      <div class="btn-row">
+        <button class="btn dark" id="join-player-btn" type="button">参加する</button>
+        <button class="btn ghost" id="join-spectator-btn" type="button">観戦する</button>
+      </div>
+
+      <div class="divider">部屋を作る／1人で遊ぶ</div>
+      <div class="settings">
+        <div>
+          <label class="field" for="opt-questions">問題数</label>
+          <select id="opt-questions">
+            <option value="5">5問</option>
+            <option value="10" selected>10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="30">30問</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="opt-time">制限時間</label>
+          <select id="opt-time">
+            <option value="10">10秒</option>
+            <option value="20" selected>20秒</option>
+            <option value="30">30秒</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="opt-cpu">CPU</label>
+          <select id="opt-cpu">
+            <option value="0">なし</option>
+            <option value="9" selected>9体</option>
+            <option value="29">29体</option>
+            <option value="99">99体</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn purple" id="create-btn" type="button">部屋を作る（ホスト）</button>
+      <button class="btn green" id="solo-btn" type="button">1人で遊ぶ（CPU対戦）</button>
+      <p class="status" id="home-status"></p>
+      <p class="note">
+        ルール：○か×を選んで回答します。不正解と無回答はその場で脱落し、観戦に移ります。
+        正解者だけが次の問題へ進み、最後の1人になるか全問勝ち残れば一次予選通過です。
+        観戦者は途中からでも入れて、回答の分布と勝ち残り状況を見られます。
+      </p>
+      <p class="note">
+        オンライン対戦はブラウザ同士の直接通信（WebRTC）で行い、このサイトに記録は残りません。
+        接続の取り次ぎに外部の公開サービス（PeerJS Cloud）を使います。ニックネームは本名でないものを使ってください。
+      </p>
+    </div>
+  </section>
+
+  <!-- ロビー -->
+  <section id="screen-lobby" class="hidden">
+    <div class="pin-box" id="pin-box">
+      <div class="pin-label">ゲームPIN</div>
+      <div class="pin" id="pin-display">------</div>
+      <p class="note" style="color:#fff;opacity:.9">このPINを参加者・観戦者に伝えてください</p>
+    </div>
+    <div class="card">
+      <div class="lobby-head">
+        <h2>参加者</h2>
+        <span class="count-pill" id="lobby-count">0人</span>
+      </div>
+      <div class="chips" id="lobby-chips"></div>
+      <p class="note" id="lobby-spectators"></p>
+      <div id="host-start-wrap" class="hidden">
+        <button class="btn green" id="start-btn" type="button">スタート</button>
+        <p class="note">開始後に来た人は観戦者として入ります。1人だけでも開始できます。</p>
+      </div>
+      <div class="waiting hidden" id="lobby-waiting" style="color:var(--ink)">ホストの開始を待っています<span class="dots"></span></div>
+      <p class="status" id="lobby-status"></p>
+    </div>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="screen-game" class="hidden">
+    <div class="game-top">
+      <div class="timer-circle" id="timer-circle">20</div>
+      <div class="game-stats">
+        <div class="stat"><b id="stat-q">1/10</b><span>問題</span></div>
+        <div class="stat"><b id="stat-alive">0人</b><span>勝ち残り</span></div>
+        <div class="stat"><b id="stat-answered">0人</b><span>回答済み</span></div>
+      </div>
+    </div>
+    <div class="timer-bar-wrap"><div id="timer-bar"></div></div>
+    <div class="card question-card">
+      <div class="q-meta" id="q-meta">第1問</div>
+      <p id="question-text">読み込み中…</p>
+    </div>
+    <p class="phase-banner" id="phase-banner"></p>
+    <div class="tiles">
+      <button class="tile maru" id="tile-maru" type="button">
+        <span class="tile-count hidden" id="count-maru">0</span>
+        <span class="shape">●</span><span class="symbol">○</span><span class="word">マル</span>
+      </button>
+      <button class="tile batsu" id="tile-batsu" type="button">
+        <span class="tile-count hidden" id="count-batsu">0</span>
+        <span class="shape">▲</span><span class="symbol">×</span><span class="word">バツ</span>
+      </button>
+    </div>
+    <div class="dist hidden" id="dist">
+      <div class="dist-row"><span class="sym">○</span>
+        <div class="dist-track"><div class="dist-fill maru" id="dist-maru"></div></div>
+        <span class="num" id="dist-maru-num">0人</span></div>
+      <div class="dist-row"><span class="sym">×</span>
+        <div class="dist-track"><div class="dist-fill batsu" id="dist-batsu"></div></div>
+        <span class="num" id="dist-batsu-num">0人</span></div>
+    </div>
+    <div class="roster">
+      <div class="card"><h3>勝ち残り中</h3><ul id="roster-alive"></ul></div>
+      <div class="card out"><h3>脱落（観戦中）</h3><ul id="roster-out"></ul></div>
+    </div>
+    <div class="host-controls hidden" id="host-controls">
+      <button class="btn dark" id="skip-btn" type="button">次へ進む</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" class="hidden">
+    <div class="card result-card">
+      <h2 id="result-title">一次予選通過</h2>
+      <p id="result-detail"></p>
+      <div class="winners" id="result-winners"></div>
+      <div class="final-list" id="result-list"></div>
+      <div id="result-host-wrap" class="hidden">
+        <button class="btn green" id="again-btn" type="button">同じメンバーでもう一度</button>
+      </div>
+      <button class="btn purple" id="home-btn" type="button">トップへ戻る</button>
+      <p class="status" id="result-status"></p>
+    </div>
+  </section>
+
+  <footer>アメリカ横断ウルトラクイズの一次予選を模した、非公式のファンメイドクイズです。</footer>
+</div>
+<script>
+"use strict";
+/* ===== 問題（answer: 1=○, 2=×） ===== */
+const QUESTIONS = [
+  ["アメリカの首都はニューヨークである",2],
+  ["自由の女神はフランスからアメリカへ贈られたものである",1],
+  ["グランドキャニオンはカリフォルニア州にある",2],
+  ["アメリカ横断ウルトラクイズの第1回は1977年に放送された",1],
+  ["ルート66はシカゴとサンタモニカを結ぶ道路である",1],
+  ["ホワイトハウスがあるのはワシントンD.C.である",1],
+  ["アメリカの国旗の星の数は51個である",2],
+  ["エンパイア・ステート・ビルディングはシカゴにある",2],
+  ["ミシシッピ川はアメリカで最も短い川である",2],
+  ["サンフランシスコのゴールデンゲートブリッジの色は国際オレンジである",1],
+  ["ラスベガスはネバダ州にある",1],
+  ["ハワイはアメリカの最初の州である",2],
+  ["アラスカはアメリカがロシアから購入した土地である",1],
+  ["ナイアガラの滝はアメリカとメキシコの国境にある",2],
+  ["アメリカ独立記念日は7月4日である",1],
+  ["イエローストーンは世界で最初の国立公園である",1],
+  ["ハリウッドサインはニューヨークにある",2],
+  ["シカゴは「風の街（Windy City）」と呼ばれる",1],
+  ["ボストンはアメリカで最も人口の多い都市である",2],
+  ["タイムズスクエアの年越しカウントダウンでは大きなボールが落ちる",1],
+  ["アメリカ合衆国の州の数は50である",1],
+  ["自由の女神の正式名称は「世界を照らす自由」である",1],
+  ["マンハッタンは島である",1],
+  ["アラスカ州はハワイ州より南にある",2],
+  ["アメリカの国鳥はハクトウワシである",1],
+  ["ルート66の終点はニューヨークである",2],
+  ["シカゴは五大湖のひとつミシガン湖のほとりにある",1],
+  ["デスバレーには北アメリカで最も標高の低い場所がある",1],
+  ["アメリカ大統領の任期は5年である",2],
+  ["テキサス州はアメリカで最も面積の大きい州である",2],
+  ["サンフランシスコはカリフォルニア州にある",1],
+  ["アメリカ独立宣言が採択されたのは1776年である",1]
+].map(([q,a]) => ({q, a}));
+
+const CHIP_COLORS = ["#e21b3c","#1368ce","#d89e00","#26890c","#7b2d8b","#0e7c86","#c2185b","#ef6c00"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const colorFor = name => { let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0; return CHIP_COLORS[h%CHIP_COLORS.length]; };
+
+/* ===== 音 ===== */
+let soundOn = true, audioCtx = null;
+function beep(freq, dur=0.12, delay=0, type="sine", vol=0.16){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+const sfx = {
+  click: () => beep(660,.07,0,"triangle"),
+  join:  () => { beep(880,.09); beep(1320,.12,.08); },
+  correct:() => { beep(784,.12); beep(988,.12,.11); beep(1319,.22,.22); },
+  wrong: () => { beep(220,.25,0,"sawtooth",.10); beep(165,.35,.16,"sawtooth",.10); },
+  tick:  () => beep(1046,.06,0,"square",.07),
+  fanfare:() => [523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.22,i*.16,"triangle",.18))
+};
+$("sound-btn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("sound-btn").textContent = "音: " + (soundOn ? "ON" : "OFF");
+  if(soundOn) sfx.click();
+});
+
+/* ===== 状態 ===== */
+let mode = null;            // "solo" | "host" | "guest"
+let myId = null, myName = "挑戦者", myRole = "player";
+let peer = null, hostConn = null;
+let lastState = null;       // 表示中のスナップショット
+let localDeadline = 0;      // 表示用カウントダウンの締切（ローカル時刻）
+let tickTimer = null, lastTickSec = -1, celebratedFor = -1;
+
+/* ホスト／ソロ側のエンジン */
+const H = {
+  phase:"lobby", pin:null, settings:{questions:10,time:20,cpu:9},
+  players:new Map(),        // id -> {id,name,cpu,skill,alive,outAt,conn,left}
+  spectators:new Map(),     // id -> {id,name,conn}
+  converted:new Set(),      // 開始後参加で観戦になった人
+  questions:[], qIndex:0, answers:new Map(), deadline:0,
+  timers:[], round:0, winners:[], lastOut:[]
+};
+function hClearTimers(){ H.timers.forEach(clearTimeout); H.timers=[]; }
+function hLater(fn, ms){ H.timers.push(setTimeout(fn, ms)); }
+
+function uniqueName(name){
+  const taken = new Set([...H.players.values(), ...H.spectators.values()].map(p=>p.name));
+  if(!taken.has(name)) return name;
+  for(let i=2;;i++){ const n = name + i; if(!taken.has(n)) return n; }
+}
+function engineReset(settings, pin){
+  hClearTimers();
+  H.phase="lobby"; H.pin=pin; H.settings=settings;
+  H.players.clear(); H.spectators.clear(); H.converted.clear();
+  H.questions=[]; H.qIndex=0; H.answers.clear(); H.winners=[]; H.lastOut=[];
+}
+function engineAddPlayer(id, name, conn=null, cpu=false){
+  const p = { id, name:uniqueName(name), cpu, skill:0.5+Math.random()*0.35,
+              alive:true, outAt:null, conn, left:false };
+  H.players.set(id, p); return p;
+}
+function engineAddCpu(n){
+  for(let i=1;i<=n;i++) engineAddPlayer("cpu"+i+"-"+H.round, "挑戦者"+String(i).padStart(2,"0"), null, true);
+}
+function engineStart(){
+  hClearTimers();
+  H.round++;
+  for(const p of H.players.values()){ p.alive=true; p.outAt=null; }
+  H.winners=[]; H.lastOut=[];
+  H.questions = shuffle(QUESTIONS).slice(0, Math.min(H.settings.questions, QUESTIONS.length));
+  H.qIndex = 0;
+  engineQuestion();
+}
+function engineQuestion(){
+  hClearTimers();
+  H.phase="question"; H.answers.clear();
+  H.deadline = Date.now() + H.settings.time*1000;
+  const q = H.questions[H.qIndex];
+  for(const p of H.players.values()){
+    if(!p.cpu || !p.alive) continue;
+    const delay = 1200 + Math.random()*(H.settings.time*1000-2400);
+    hLater(() => {
+      const correct = Math.random() < p.skill;
+      engineAnswer(p.id, correct ? q.a : (q.a===1?2:1));
+    }, Math.max(600, delay));
+  }
+  hLater(engineReveal, H.settings.time*1000 + 150);
+  broadcast();
+}
+function engineAnswer(id, choice){
+  if(H.phase!=="question") return;
+  const p = H.players.get(id);
+  if(!p || !p.alive || H.answers.has(id)) return;
+  H.answers.set(id, choice);
+  const alive = [...H.players.values()].filter(x=>x.alive);
+  if(alive.every(x=>H.answers.has(x.id))){
+    hClearTimers();
+    hLater(engineReveal, 800);
+  }
+  broadcast();
+}
+function engineReveal(){
+  if(H.phase!=="question") return;
+  hClearTimers();
+  H.phase="reveal";
+  const q = H.questions[H.qIndex];
+  H.lastOut = [];
+  for(const p of H.players.values()){
+    if(!p.alive) continue;
+    if(H.answers.get(p.id) !== q.a){ p.alive=false; p.outAt=H.qIndex+1; H.lastOut.push(p.name); }
+  }
+  broadcast();
+  hLater(engineAdvance, 4600);
+}
+function engineAdvance(){
+  if(H.phase!=="reveal") return;
+  hClearTimers();
+  const alive = [...H.players.values()].filter(p=>p.alive);
+  if(alive.length===0) return engineFinish();
+  if(alive.length===1 && H.players.size>1) return engineFinish();
+  if(H.qIndex >= H.questions.length-1) return engineFinish();
+  H.qIndex++;
+  engineQuestion();
+}
+function engineFinish(){
+  hClearTimers();
+  H.phase="finished";
+  H.winners = [...H.players.values()].filter(p=>p.alive).map(p=>p.name);
+  broadcast();
+}
+function engineSkip(){
+  if(H.phase==="question") engineReveal();
+  else if(H.phase==="reveal") engineAdvance();
+}
+
+/* スナップショット（見る人ごとに回答分布の見え方を変える） */
+function snapshotFor(viewerId){
+  const q = H.questions[H.qIndex] || null;
+  const me = H.players.get(viewerId);
+  const iAmAlivePlayer = !!(me && me.alive);
+  const counts = {1:0, 2:0};
+  for(const c of H.answers.values()) counts[c]++;
+  const showCounts = H.phase!=="question" || !iAmAlivePlayer;
+  return {
+    phase:H.phase, pin:H.pin, round:H.round,
+    qIndex:H.qIndex, qTotal:H.questions.length || H.settings.questions,
+    question:q ? q.q : null,
+    correct:(H.phase==="reveal"||H.phase==="finished") && q ? q.a : null,
+    timeLimit:H.settings.time,
+    remainingMs:H.phase==="question" ? Math.max(0, H.deadline-Date.now()) : 0,
+    players:[...H.players.values()].map(p=>({
+      id:p.id, name:p.name, cpu:p.cpu, alive:p.alive, outAt:p.outAt, left:p.left,
+      answered:H.answers.has(p.id),
+      choice:(H.phase==="reveal"||H.phase==="finished") ? (H.answers.get(p.id)||0) : 0
+    })),
+    spectators:[...H.spectators.values()].map(s=>s.name),
+    counts: showCounts ? counts : null,
+    answeredCount:H.answers.size,
+    myChoice:H.answers.get(viewerId) || 0,
+    winners:H.winners, lastOut:H.lastOut,
+    notice:H.converted.has(viewerId) ? "開始後の参加のため観戦者として入りました" : null
+  };
+}
+function broadcast(){
+  if(mode==="guest") return;
+  for(const p of H.players.values())
+    if(p.conn && p.conn.open) p.conn.send({type:"state", state:snapshotFor(p.id)});
+  for(const s of H.spectators.values())
+    if(s.conn && s.conn.open) s.conn.send({type:"state", state:snapshotFor(s.id)});
+  applyState(snapshotFor(myId));
+}
+
+/* ===== 表示 ===== */
+function show(screen){
+  for(const s of ["home","lobby","game","result"])
+    $("screen-"+s).classList.toggle("hidden", s!==screen);
+  $("leave-btn").classList.toggle("hidden", screen==="home");
+}
+function chipHtml(p, meId){
+  return `<span class="chip${p.cpu?" cpu":""}${p.id===meId?" me":""}" style="background:${colorFor(p.name)}">${esc(p.name)}${p.cpu?" (CPU)":""}</span>`;
+}
+function applyState(st){
+  const prev = lastState;
+  lastState = st;
+  if(st.phase==="question") localDeadline = Date.now() + st.remainingMs;
+  if(st.phase==="lobby") renderLobby(st);
+  else if(st.phase==="question" || st.phase==="reveal") renderGame(st, prev);
+  else if(st.phase==="finished") renderResult(st);
+  startTicker();
+}
+function renderLobby(st){
+  show("lobby");
+  $("pin-box").classList.toggle("hidden", mode==="solo" || !st.pin);
+  $("pin-display").textContent = st.pin || "------";
+  $("lobby-count").textContent = st.players.length + "人";
+  $("lobby-chips").innerHTML = st.players.map(p=>chipHtml(p,myId)).join("") ||
+    `<span class="note">まだ参加者がいません</span>`;
+  $("lobby-spectators").textContent = st.spectators.length
+    ? "観戦者 " + st.spectators.length + "人：" + st.spectators.join("、") : "";
+  const isHost = mode==="host" || mode==="solo";
+  $("host-start-wrap").classList.toggle("hidden", !isHost);
+  $("lobby-waiting").classList.toggle("hidden", isHost);
+  $("lobby-status").textContent = st.notice || "";
+}
+function renderGame(st, prev){
+  show("game");
+  const me = st.players.find(p=>p.id===myId);
+  const alive = st.players.filter(p=>p.alive);
+  const out = st.players.filter(p=>!p.alive);
+  $("stat-q").textContent = (st.qIndex+1) + "/" + st.qTotal;
+  $("stat-alive").textContent = alive.length + "人";
+  $("stat-answered").textContent = st.answeredCount + "人";
+  $("q-meta").textContent = "第" + (st.qIndex+1) + "問" + (myRole==="spectator" || (me && !me.alive) ? "（観戦中）" : "");
+  $("question-text").textContent = st.question || "";
+
+  const canAnswer = st.phase==="question" && me && me.alive && !st.myChoice;
+  for(const [tileId, choice] of [["tile-maru",1],["tile-batsu",2]]){
+    const tile = $(tileId);
+    tile.disabled = !canAnswer;
+    tile.classList.toggle("picked", st.myChoice===choice);
+    tile.classList.toggle("correct", st.phase==="reveal" && st.correct===choice);
+    tile.classList.toggle("dim", st.phase==="reveal" && st.correct!==choice);
+    const countEl = $(choice===1 ? "count-maru" : "count-batsu");
+    if(st.counts){ countEl.textContent = st.counts[choice] + "人"; countEl.classList.remove("hidden"); }
+    else countEl.classList.add("hidden");
+  }
+
+  const banner = $("phase-banner");
+  banner.className = "phase-banner";
+  if(st.phase==="question"){
+    if(myRole==="spectator") banner.textContent = "観戦中：回答の分布が見えています";
+    else if(me && !me.alive) banner.textContent = "脱落しました。観戦中です";
+    else if(st.myChoice) banner.textContent = "回答を受け付けました。発表を待っています";
+    else banner.textContent = "○か×か、選んでください";
+  }else{
+    const correctWord = st.correct===1 ? "○ マル" : "× バツ";
+    if(me && st.myChoice===st.correct){
+      banner.textContent = "正解は " + correctWord + "。次の問題へ進みます";
+      banner.classList.add("good");
+    }else if(me && me.outAt===st.qIndex+1){
+      banner.textContent = "正解は " + correctWord + "。脱落しました（このまま観戦できます）";
+      banner.classList.add("bad");
+    }else{
+      banner.textContent = "正解は " + correctWord +
+        (st.lastOut.length ? "。脱落 " + st.lastOut.length + "人" : "。脱落者なし");
+    }
+    if(prev && prev.phase==="question" && me){
+      if(st.myChoice===st.correct) sfx.correct();
+      else if(me.outAt===st.qIndex+1) sfx.wrong();
+    }
+  }
+
+  const dist = $("dist");
+  if(st.counts){
+    dist.classList.remove("hidden");
+    const total = Math.max(1, st.counts[1]+st.counts[2]);
+    $("dist-maru").style.width = (st.counts[1]/total*100) + "%";
+    $("dist-batsu").style.width = (st.counts[2]/total*100) + "%";
+    $("dist-maru-num").textContent = st.counts[1] + "人";
+    $("dist-batsu-num").textContent = st.counts[2] + "人";
+  }else dist.classList.add("hidden");
+
+  $("roster-alive").innerHTML = alive.map(p=>
+    `<li style="background:${colorFor(p.name)}">${esc(p.name)}${p.cpu?" (CPU)":""}${st.phase==="question"&&p.answered?" ✓":""}</li>`).join("")
+    || `<li class="empty" style="background:none;color:var(--muted)">いません</li>`;
+  $("roster-out").innerHTML = out.map(p=>
+    `<li>${esc(p.name)}${p.cpu?" (CPU)":""}${p.left?"（退出）":""}</li>`).join("")
+    || `<li class="empty" style="background:none;color:var(--muted)">まだいません</li>`;
+
+  $("host-controls").classList.toggle("hidden", !(mode==="host"||mode==="solo"));
+  $("skip-btn").textContent = st.phase==="question" ? "今すぐ正解発表" : "次の問題へ";
+  updateTimerDisplay(st);
+}
+function renderResult(st){
+  show("result");
+  const me = st.players.find(p=>p.id===myId);
+  const iWon = me && st.winners.includes(me.name);
+  if(st.winners.length===1){
+    $("result-title").textContent = iWon ? "優勝！一次予選通過" : "優勝が決まりました";
+    $("result-detail").textContent = "最後まで勝ち残ったのは " + st.winners[0] + " さんです。";
+  }else if(st.winners.length>1){
+    $("result-title").textContent = iWon ? "一次予選通過！" : "一次予選通過者が決まりました";
+    $("result-detail").textContent = "全" + st.qTotal + "問を勝ち残った " + st.winners.length + "人が通過です。";
+  }else{
+    $("result-title").textContent = "全員脱落";
+    $("result-detail").textContent = "第" + (st.qIndex+1) + "問で勝ち残りが全員脱落しました。通過者はいません。";
+  }
+  $("result-winners").innerHTML = st.winners.map(n=>`<span class="winner-chip">${esc(n)}</span>`).join("");
+  const passed = st.players.filter(p=>p.alive);
+  const out = st.players.filter(p=>!p.alive).sort((a,b)=>(b.outAt||0)-(a.outAt||0));
+  $("result-list").innerHTML =
+    (passed.length ? `<h3>通過（${passed.length}人）</h3><ul>` +
+      passed.map(p=>`<li><span>${esc(p.name)}${p.cpu?" (CPU)":""}</span><span>全問正解</span></li>`).join("") + "</ul>" : "") +
+    (out.length ? `<h3>脱落（${out.length}人）</h3><ul>` +
+      out.map(p=>`<li><span>${esc(p.name)}${p.cpu?" (CPU)":""}</span><span>第${p.outAt}問で脱落</span></li>`).join("") + "</ul>" : "") +
+    (st.spectators.length ? `<h3>観戦者（${st.spectators.length}人）</h3><ul>` +
+      st.spectators.map(n=>`<li><span>${esc(n)}</span><span>観戦</span></li>`).join("") + "</ul>" : "");
+  $("result-host-wrap").classList.toggle("hidden", !(mode==="host"||mode==="solo"));
+  $("result-status").textContent = (mode==="guest")
+    ? "ホストがもう一度始める場合、そのまま次のゲームが始まります。" : "";
+  if(st.winners.length && celebratedFor!==st.round){
+    celebratedFor = st.round;
+    confetti(); sfx.fanfare();
+  }
+}
+function updateTimerDisplay(st){
+  st = st || lastState;
+  if(!st) return;
+  let remain = 0;
+  if(st.phase==="question") remain = Math.max(0, localDeadline - Date.now());
+  const sec = Math.ceil(remain/1000);
+  const circle = $("timer-circle");
+  circle.textContent = st.phase==="question" ? sec : "✓";
+  circle.classList.toggle("low", st.phase==="question" && sec<=3);
+  $("timer-bar").style.width = st.phase==="question"
+    ? Math.min(100, remain/(st.timeLimit*1000)*100) + "%" : "0%";
+  if(st.phase==="question" && sec<=3 && sec>=1 && sec!==lastTickSec){ lastTickSec=sec; sfx.tick(); }
+}
+function startTicker(){
+  if(tickTimer) return;
+  tickTimer = setInterval(() => {
+    if(lastState && (lastState.phase==="question"||lastState.phase==="reveal")) updateTimerDisplay();
+    if((mode==="host") && lastState && lastState.phase==="question") broadcast();
+  }, 500);
+}
+
+/* 紙吹雪 */
+function confetti(){
+  const cv = $("confetti"), ctx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight; cv.classList.remove("hidden");
+  const parts = Array.from({length:160}, () => ({
+    x:Math.random()*cv.width, y:-20-Math.random()*cv.height*0.4,
+    w:6+Math.random()*7, h:8+Math.random()*8, vy:2.2+Math.random()*3.2,
+    vx:-1.6+Math.random()*3.2, rot:Math.random()*Math.PI, vr:-.12+Math.random()*.24,
+    color:CHIP_COLORS[Math.floor(Math.random()*CHIP_COLORS.length)]
+  }));
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of parts){
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    if(t-t0 < 3000) requestAnimationFrame(frame);
+    else cv.classList.add("hidden");
+  })(t0);
+}
+
+/* ===== 接続（PeerJS / WebRTC） ===== */
+const PEER_PREFIX = "uqkahoot-";
+function readSettings(){
+  return {
+    questions: parseInt($("opt-questions").value,10),
+    time: parseInt($("opt-time").value,10),
+    cpu: parseInt($("opt-cpu").value,10)
+  };
+}
+function readName(){
+  const n = $("player-name").value.trim().slice(0,12);
+  return n || "挑戦者";
+}
+function homeStatus(msg, err=false){
+  const el = $("home-status");
+  el.textContent = msg; el.classList.toggle("err", err);
+}
+function setHomeBusy(busy){
+  for(const id of ["join-player-btn","join-spectator-btn","create-btn","solo-btn"])
+    $(id).disabled = busy;
+}
+function teardown(){
+  hClearTimers();
+  if(hostConn){ try{hostConn.close();}catch(e){} hostConn=null; }
+  if(peer){ try{peer.destroy();}catch(e){} peer=null; }
+  mode=null; myId=null; lastState=null; celebratedFor=-1;
+}
+function leaveToHome(msg){
+  teardown(); show("home"); setHomeBusy(false);
+  homeStatus(msg || "");
+}
+
+function startSolo(){
+  teardown();
+  mode="solo"; myRole="player"; myName=readName(); myId="me";
+  const settings = readSettings();
+  engineReset(settings, null);
+  engineAddPlayer(myId, myName);
+  engineAddCpu(settings.cpu);
+  sfx.click();
+  engineStart();
+}
+
+function createRoom(attempt=0){
+  if(attempt===0){ teardown(); setHomeBusy(true); homeStatus("部屋を作っています…"); }
+  mode="host"; myRole="player"; myName=readName(); myId="host";
+  const settings = readSettings();
+  const pin = String(Math.floor(100000 + Math.random()*900000));
+  peer = new Peer(PEER_PREFIX + pin);
+  peer.on("open", () => {
+    engineReset(settings, pin);
+    engineAddPlayer(myId, myName);
+    engineAddCpu(settings.cpu);
+    setHomeBusy(false); homeStatus("");
+    broadcast();
+  });
+  peer.on("connection", conn => {
+    conn.on("data", data => hostOnData(conn, data));
+    conn.on("close", () => hostOnClose(conn));
+    conn.on("error", () => hostOnClose(conn));
+  });
+  peer.on("error", err => {
+    if(err.type==="unavailable-id" && attempt<5){
+      try{peer.destroy();}catch(e){}
+      createRoom(attempt+1);
+    }else if(!lastState){
+      leaveToHome("部屋を作れませんでした。通信環境を確認して、もう一度お試しください。");
+      homeStatus("部屋を作れませんでした。通信環境を確認して、もう一度お試しください。", true);
+    }
+  });
+}
+function hostOnData(conn, data){
+  if(!data || typeof data!=="object") return;
+  if(data.type==="join"){
+    const name = String(data.name||"挑戦者").slice(0,12) || "挑戦者";
+    const wantSpectator = data.role==="spectator";
+    const playerCount = H.players.size;
+    if(!wantSpectator && H.phase==="lobby" && playerCount<100){
+      const p = engineAddPlayer(conn.peer, name, conn);
+      conn.send({type:"welcome", id:conn.peer, role:"player", name:p.name});
+    }else{
+      if(H.spectators.size>=200){ conn.send({type:"full"}); conn.close(); return; }
+      const s = { id:conn.peer, name:uniqueName(name), conn };
+      H.spectators.set(conn.peer, s);
+      if(!wantSpectator) H.converted.add(conn.peer);
+      conn.send({type:"welcome", id:conn.peer, role:"spectator", name:s.name});
+    }
+    sfx.join();
+    broadcast();
+  }else if(data.type==="answer"){
+    engineAnswer(conn.peer, data.choice===1 ? 1 : 2);
+  }
+}
+function hostOnClose(conn){
+  const p = H.players.get(conn.peer);
+  if(p){
+    if(H.phase==="lobby" || H.phase==="finished") H.players.delete(conn.peer);
+    else { p.left=true; if(p.alive){ p.alive=false; p.outAt=H.qIndex+1; } }
+    broadcast(); return;
+  }
+  if(H.spectators.delete(conn.peer)){ H.converted.delete(conn.peer); broadcast(); }
+}
+
+function joinRoom(role){
+  const pin = $("join-pin").value.replace(/\D/g,"");
+  if(pin.length!==6){ homeStatus("ゲームPINは6桁の数字です。", true); return; }
+  teardown();
+  setHomeBusy(true);
+  homeStatus(role==="spectator" ? "観戦者として接続しています…" : "接続しています…");
+  mode="guest"; myRole=role; myName=readName();
+  peer = new Peer();
+  let settled = false;
+  const fail = msg => { if(!settled){ settled=true; leaveToHome(""); homeStatus(msg, true); } };
+  const timeout = setTimeout(() => fail("接続できませんでした。PINと通信環境を確認してください。"), 20000);
+  peer.on("open", () => {
+    hostConn = peer.connect(PEER_PREFIX + pin, {reliable:true});
+    hostConn.on("open", () => hostConn.send({type:"join", name:myName, role}));
+    hostConn.on("data", data => {
+      if(!data || typeof data!=="object") return;
+      if(data.type==="welcome"){
+        settled=true; clearTimeout(timeout);
+        myId=data.id; myRole=data.role; myName=data.name;
+        setHomeBusy(false); homeStatus(""); sfx.join();
+      }else if(data.type==="state"){
+        applyState(data.state);
+      }else if(data.type==="full"){
+        fail("この部屋は満員です。");
+      }
+    });
+    hostConn.on("close", () => {
+      if(settled) leaveToHome("ホストとの接続が切れました。");
+      else fail("接続できませんでした。PINを確認してください。");
+    });
+    hostConn.on("error", () => fail("接続できませんでした。PINを確認してください。"));
+  });
+  peer.on("error", err => {
+    if(err.type==="peer-unavailable") fail("そのPINの部屋が見つかりません。");
+    else fail("接続できませんでした。通信環境を確認してください。");
+  });
+}
+
+/* ===== 操作 ===== */
+function answer(choice){
+  if(!lastState || lastState.phase!=="question" || lastState.myChoice) return;
+  sfx.click();
+  if(mode==="guest"){
+    if(hostConn && hostConn.open){
+      hostConn.send({type:"answer", choice});
+      lastState.myChoice = choice;           // 応答待ちの間の二重押し防止
+      renderGame(lastState, null);
+    }
+  }else{
+    engineAnswer(myId, choice);
+  }
+}
+$("tile-maru").addEventListener("click", () => answer(1));
+$("tile-batsu").addEventListener("click", () => answer(2));
+document.addEventListener("keydown", e => {
+  if($("screen-game").classList.contains("hidden")) return;
+  if(e.key==="ArrowLeft" || e.key==="1") answer(1);
+  if(e.key==="ArrowRight" || e.key==="2") answer(2);
+});
+$("solo-btn").addEventListener("click", startSolo);
+$("create-btn").addEventListener("click", () => createRoom(0));
+$("join-player-btn").addEventListener("click", () => joinRoom("player"));
+$("join-spectator-btn").addEventListener("click", () => joinRoom("spectator"));
+$("join-pin").addEventListener("keydown", e => { if(e.key==="Enter") joinRoom("player"); });
+$("start-btn").addEventListener("click", () => { sfx.click(); engineStart(); });
+$("skip-btn").addEventListener("click", () => { sfx.click(); engineSkip(); });
+$("again-btn").addEventListener("click", () => { sfx.click(); engineStart(); });
+$("home-btn").addEventListener("click", () => leaveToHome(""));
+$("leave-btn").addEventListener("click", () => {
+  if(mode==="host" && lastState && lastState.phase!=="finished" &&
+     !confirm("部屋を閉じますか？参加者・観戦者との接続が切れます。")) return;
+  leaveToHome("");
+});
+/* PIN付きURL（?pin=123456）で開いたら入力済みにする */
+const pinParam = new URLSearchParams(location.search).get("pin");
+if(pinParam && /^\d{6}$/.test(pinParam)) $("join-pin").value = pinParam;
+show("home");
+</script>
+</body>
+</html>
