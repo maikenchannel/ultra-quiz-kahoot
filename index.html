@@ -12,10 +12,10 @@
     --purple:#46178f; --purple-dark:#2e0f5e; --blue:#1368ce; --red:#e21b3c;
     --yellow:#d89e00; --green:#26890c; --ink:#1a1a2e; --muted:#6b6b7b;
   }
-  html,body{ margin:0; padding:0; }
+  html,body{ margin:0; padding:0; height:100dvh; overflow:hidden; }
   body{
     font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
-    background:var(--purple); color:#fff; min-height:100dvh; overflow-x:hidden;
+    background:var(--purple); color:#fff;
   }
   /* Kahoot風の背景図形 */
   body::before, body::after{
@@ -29,11 +29,13 @@
     width:56vmax; height:56vmax; background:#fff;
     bottom:-34vmax; left:-20vmax; transform:rotate(24deg); border-radius:6vmax;
   }
-  #app{ position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:14px 14px 48px; }
+  #app{ position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:8px 12px 6px;
+    height:100dvh; display:flex; flex-direction:column; }
+  #app > section{ flex:1; min-height:0; display:flex; flex-direction:column; }
   .hidden{ display:none !important; }
 
   header.top{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 2px 14px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 8px; flex:0 0 auto;
   }
   .logo{ font-weight:900; font-size:clamp(18px,4.5vw,26px); letter-spacing:.04em; text-shadow:0 3px 0 rgba(0,0,0,.25); }
   .logo small{ display:block; font-size:11px; font-weight:700; letter-spacing:.32em; opacity:.85; }
@@ -48,22 +50,22 @@
     box-shadow:0 6px 0 rgba(0,0,0,.22);
   }
   h1.title{
-    text-align:center; font-size:clamp(30px,8vw,54px); line-height:1.15; margin:18px 0 4px;
+    text-align:center; font-size:clamp(26px,6.5vw,44px); line-height:1.15; margin:4px 0 2px;
     font-weight:900; text-shadow:0 4px 0 rgba(0,0,0,.28);
   }
-  .subtitle{ text-align:center; font-weight:800; opacity:.92; margin:0 0 22px; font-size:clamp(14px,3.6vw,18px); }
-  .home-card{ max-width:520px; margin:0 auto; }
-  label.field{ display:block; font-weight:800; font-size:14px; margin:14px 0 6px; color:var(--ink); }
+  .subtitle{ text-align:center; font-weight:800; opacity:.92; margin:0 0 10px; font-size:clamp(14px,3.6vw,18px); }
+  .home-card{ max-width:520px; margin:0 auto; width:100%; overflow-y:auto; padding:16px 18px; }
+  label.field{ display:block; font-weight:800; font-size:13.5px; margin:9px 0 4px; color:var(--ink); }
   label.field:first-child{ margin-top:0; }
   input[type=text], input[type=number], select{
-    width:100%; padding:14px; font-size:18px; font-weight:700; text-align:center;
+    width:100%; padding:10px; font-size:17px; font-weight:700; text-align:center;
     border:2px solid #cfcfda; border-radius:10px; outline:none; color:var(--ink); background:#fff;
   }
   input:focus, select:focus{ border-color:var(--purple); }
-  #join-pin{ font-size:30px; letter-spacing:.35em; text-indent:.35em; }
+  #join-pin{ font-size:26px; letter-spacing:.35em; text-indent:.35em; }
   .btn{
     display:block; width:100%; border:0; border-radius:10px; cursor:pointer;
-    padding:16px 14px; font-size:19px; font-weight:900; color:#fff; margin-top:12px;
+    padding:12px 14px; font-size:18px; font-weight:900; color:#fff; margin-top:12px;
     box-shadow:0 5px 0 rgba(0,0,0,.32); transition:transform .05s, box-shadow .05s, filter .15s;
   }
   .btn:hover{ filter:brightness(1.07); }
@@ -75,26 +77,28 @@
   .btn.ghost{ background:#eeeef4; color:var(--ink); box-shadow:0 5px 0 #c9c9d6; }
   .btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .btn-row .btn{ margin-top:12px; }
-  .divider{ display:flex; align-items:center; gap:12px; margin:20px 0 2px; color:var(--muted); font-weight:800; font-size:13px; }
+  .divider{ display:flex; align-items:center; gap:12px; margin:13px 0 0; color:var(--muted); font-weight:800; font-size:13px; }
   .divider::before,.divider::after{ content:""; flex:1; height:2px; background:#e4e4ee; border-radius:2px; }
   .settings{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
   .settings select{ font-size:16px; padding:11px 6px; }
-  .note{ font-size:13px; color:var(--muted); line-height:1.65; margin:14px 2px 0; }
+  .note{ font-size:12.5px; color:var(--muted); line-height:1.6; margin:10px 2px 0; }
+  details.notes{ margin-top:12px; font-size:12.5px; color:var(--muted); }
+  details.notes summary{ font-weight:800; cursor:pointer; color:var(--ink); }
   .status{ text-align:center; font-weight:800; min-height:1.4em; margin:12px 0 0; }
   .status.err{ color:var(--red); }
 
   /* ロビー */
-  .pin-box{ text-align:center; margin:8px 0 18px; }
+  .pin-box{ text-align:center; margin:2px 0 10px; flex:0 0 auto; }
   .pin-box .pin-label{ font-weight:900; letter-spacing:.2em; font-size:14px; opacity:.9; }
   .pin-box .pin{
     display:inline-block; background:#fff; color:var(--ink); font-weight:900;
-    font-size:clamp(44px,13vw,84px); letter-spacing:.14em; text-indent:.14em;
+    font-size:clamp(38px,10vw,64px); letter-spacing:.14em; text-indent:.14em;
     padding:8px 26px 12px; border-radius:16px; box-shadow:0 7px 0 rgba(0,0,0,.25); line-height:1.1;
   }
   .lobby-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   .lobby-head h2{ margin:0; font-size:22px; }
   .count-pill{ background:var(--purple); color:#fff; font-weight:900; border-radius:999px; padding:5px 14px; font-size:15px; }
-  .chips{ display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; min-height:44px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; min-height:40px; overflow-y:auto; align-content:flex-start; }
   .chip{
     color:#fff; font-weight:900; font-size:17px; padding:9px 16px; border-radius:9px;
     box-shadow:0 4px 0 rgba(0,0,0,.25); animation:pop .35s cubic-bezier(.2,1.6,.4,1);
@@ -107,11 +111,11 @@
   @keyframes dots{ 0%{content:"";} 25%{content:".";} 50%{content:"..";} 75%{content:"...";} }
 
   /* ゲーム */
-  .game-top{ display:flex; align-items:stretch; gap:10px; margin-bottom:12px; }
+  .game-top{ display:flex; align-items:stretch; gap:10px; margin-bottom:7px; flex:0 0 auto; }
   .timer-circle{
-    flex:0 0 auto; width:76px; height:76px; border-radius:50%; background:var(--purple-dark);
-    display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;
-    border:5px solid #fff; box-shadow:0 5px 0 rgba(0,0,0,.25);
+    flex:0 0 auto; width:56px; height:56px; border-radius:50%; background:var(--purple-dark);
+    display:flex; align-items:center; justify-content:center; font-size:25px; font-weight:900;
+    border:4px solid #fff; box-shadow:0 5px 0 rgba(0,0,0,.25);
   }
   .timer-circle.low{ background:var(--red); animation:pulse .5s infinite alternate; }
   @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.09);} }
@@ -122,20 +126,20 @@
   }
   .stat b{ font-size:clamp(19px,5vw,27px); line-height:1.1; }
   .stat span{ font-size:11.5px; font-weight:800; opacity:.88; letter-spacing:.06em; }
-  .timer-bar-wrap{ height:10px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin-bottom:12px; }
+  .timer-bar-wrap{ height:8px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin-bottom:7px; flex:0 0 auto; }
   #timer-bar{ height:100%; width:100%; background:#fff; border-radius:99px; transition:width .12s linear; }
-  .question-card{ text-align:center; padding:26px 20px; }
+  .question-card{ text-align:center; padding:12px 16px; flex:0 0 auto; }
   .q-meta{ font-weight:900; color:var(--purple); letter-spacing:.14em; font-size:14px; }
-  #question-text{ font-size:clamp(23px,5.6vw,38px); font-weight:900; line-height:1.45; margin:10px 0 2px; }
+  #question-text{ font-size:clamp(20px,4.8vw,32px); font-weight:900; line-height:1.35; margin:5px 0 0; }
   .phase-banner{
-    text-align:center; font-weight:900; font-size:clamp(17px,4.6vw,23px);
-    margin:16px 0 4px; min-height:1.5em; text-shadow:0 2px 0 rgba(0,0,0,.25);
+    text-align:center; font-weight:900; font-size:clamp(15px,4vw,20px);
+    margin:8px 0 2px; min-height:1.4em; text-shadow:0 2px 0 rgba(0,0,0,.25); flex:0 0 auto;
   }
   .phase-banner.good{ color:#9be15d; } .phase-banner.bad{ color:#ffb3c1; }
 
-  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; flex:1 1 auto; min-height:110px; }
   .tile{
-    border:0; cursor:pointer; color:#fff; border-radius:14px; min-height:172px;
+    border:0; cursor:pointer; color:#fff; border-radius:14px; min-height:0; height:100%;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     box-shadow:0 7px 0 rgba(0,0,0,.32); transition:transform .06s, box-shadow .06s, opacity .25s, filter .25s;
     font-family:inherit; padding:16px 8px; position:relative;
@@ -143,7 +147,7 @@
   .tile:active:not(:disabled){ transform:translateY(5px); box-shadow:0 2px 0 rgba(0,0,0,.32); }
   .tile.maru{ background:var(--blue); } .tile.batsu{ background:var(--red); }
   .tile .shape{ font-size:22px; line-height:1; opacity:.95; }
-  .tile .symbol{ font-size:clamp(64px,17vw,104px); font-weight:900; line-height:1.05; }
+  .tile .symbol{ font-size:clamp(56px,15vw,96px); font-weight:900; line-height:1.05; }
   .tile .word{ font-size:19px; font-weight:900; letter-spacing:.24em; text-indent:.24em; }
   .tile .tile-count{
     position:absolute; top:12px; right:12px; background:rgba(0,0,0,.32); color:#fff;
@@ -163,9 +167,9 @@
   .dist-row .sym{ font-size:24px; text-align:center; }
   .dist-row .num{ text-align:right; font-size:18px; }
 
-  .roster{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
-  .roster .card{ padding:16px; }
-  .roster h3{ margin:0 0 10px; font-size:16px; }
+  .roster{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; flex:0 0 auto; height:104px; }
+  .roster .card{ padding:10px 12px; overflow-y:auto; }
+  .roster h3{ margin:0 0 7px; font-size:14.5px; }
   .roster ul{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:7px; }
   .roster li{
     font-weight:800; font-size:14.5px; padding:5px 11px; border-radius:8px; color:#fff;
@@ -173,10 +177,11 @@
   }
   .roster .out li{ background:#8d8da3 !important; text-decoration:line-through; opacity:.75; }
   .roster .empty{ color:var(--muted); font-weight:700; font-size:14px; }
-  .host-controls{ max-width:520px; margin:18px auto 0; }
+  .host-controls{ max-width:520px; margin:8px auto 0; width:100%; flex:0 0 auto; }
+  .host-controls .btn{ margin-top:0; padding:10px; font-size:16px; }
 
   /* 結果 */
-  .result-card{ max-width:640px; margin:10px auto 0; text-align:center; }
+  .result-card{ max-width:640px; margin:4px auto 0; text-align:center; width:100%; overflow-y:auto; padding:16px 20px; }
   .result-card h2{ font-size:clamp(28px,7vw,42px); margin:4px 0 6px; font-weight:900; }
   .result-card p{ color:var(--muted); font-weight:700; line-height:1.7; margin:6px 0; }
   .winners{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:18px 0 6px; }
@@ -193,13 +198,12 @@
     font-weight:800; background:#f2f2f8; margin-top:6px;
   }
   .final-list li span:last-child{ color:var(--muted); font-size:13.5px; white-space:nowrap; }
-  footer{ text-align:center; font-size:12.5px; opacity:.75; margin-top:34px; line-height:1.7; }
+  footer{ text-align:center; font-size:11.5px; opacity:.8; margin-top:6px; line-height:1.5; flex:0 0 auto; }
   #confetti{ position:fixed; inset:0; z-index:5; pointer-events:none; }
   @media (max-width:560px){
     .settings{ grid-template-columns:1fr 1fr 1fr; gap:7px; }
-    .roster{ grid-template-columns:1fr; }
-    .tile{ min-height:148px; }
-    .timer-circle{ width:62px; height:62px; font-size:26px; border-width:4px; }
+    .roster{ grid-template-columns:1fr 1fr; height:92px; }
+    .timer-circle{ width:50px; height:50px; font-size:22px; border-width:4px; }
   }
 </style>
 </head>
@@ -221,8 +225,10 @@
     <div class="card home-card">
       <label class="field" for="player-name">ニックネーム</label>
       <input type="text" id="player-name" maxlength="12" value="挑戦者" autocomplete="off">
+      <button class="btn green" id="random-btn" type="button" style="font-size:21px;padding:15px">ランダムマッチ（最大100人）</button>
+      <p class="note" style="text-align:center;margin-top:7px">待っている挑戦者と自動で集まります。集まった人数で開始し、不足分は下の設定でCPUが補います。</p>
 
-      <div class="divider">部屋に入る</div>
+      <div class="divider">部屋に入る（PIN）</div>
       <label class="field" for="join-pin">ゲームPIN</label>
       <input type="text" id="join-pin" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
       <div class="btn-row">
@@ -230,7 +236,7 @@
         <button class="btn ghost" id="join-spectator-btn" type="button">観戦する</button>
       </div>
 
-      <div class="divider">部屋を作る／1人で遊ぶ</div>
+      <div class="divider">設定／部屋を作る／1人で遊ぶ</div>
       <div class="settings">
         <div>
           <label class="field" for="opt-questions">問題数</label>
@@ -261,28 +267,36 @@
         </div>
       </div>
       <button class="btn purple" id="create-btn" type="button">部屋を作る（ホスト）</button>
-      <button class="btn green" id="solo-btn" type="button">1人で遊ぶ（CPU対戦）</button>
+      <button class="btn yellow" id="solo-btn" type="button">1人で遊ぶ（CPU対戦）</button>
       <p class="status" id="home-status"></p>
-      <p class="note">
-        ルール：○か×を選んで回答します。不正解と無回答はその場で脱落し、観戦に移ります。
-        正解者だけが次の問題へ進み、最後の1人になるか全問勝ち残れば一次予選通過です。
-        観戦者は途中からでも入れて、回答の分布と勝ち残り状況を見られます。
-      </p>
-      <p class="note">
-        オンライン対戦はブラウザ同士の直接通信（WebRTC）で行い、このサイトに記録は残りません。
-        接続の取り次ぎに外部の公開サービス（PeerJS Cloud）を使います。ニックネームは本名でないものを使ってください。
-      </p>
+      <details class="notes">
+        <summary>ルールと通信について</summary>
+        <p class="note">
+          ⭕️か❌を選んで回答します。不正解と無回答はその場で脱落し、観戦に移ります。
+          正解者だけが次の問題へ進み、最後の1人になるか全問勝ち残れば一次予選通過です。
+          観戦者は途中からでも入れて、勝ち残り状況を見られます。回答中の人数はボタン上に表示されます。
+        </p>
+        <p class="note">
+          オンライン対戦はブラウザ同士の直接通信（WebRTC）で行い、このサイトに記録は残りません。
+          接続の取り次ぎに外部の公開サービス（PeerJS Cloud）を使います。ニックネームは本名でないものを使ってください。
+        </p>
+      </details>
     </div>
   </section>
 
   <!-- ロビー -->
   <section id="screen-lobby" class="hidden">
+    <div class="pin-box hidden" id="random-box">
+      <div class="pin-label">ランダムマッチ</div>
+      <div class="pin" id="random-countdown">60</div>
+      <p class="note" style="color:#fff;opacity:.9">自動開始まで（秒）。100人集まればすぐ開始します</p>
+    </div>
     <div class="pin-box" id="pin-box">
       <div class="pin-label">ゲームPIN</div>
       <div class="pin" id="pin-display">------</div>
       <p class="note" style="color:#fff;opacity:.9">このPINを参加者・観戦者に伝えてください</p>
     </div>
-    <div class="card">
+    <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
       <div class="lobby-head">
         <h2>参加者</h2>
         <span class="count-pill" id="lobby-count">0人</span>
@@ -315,22 +329,14 @@
     </div>
     <p class="phase-banner" id="phase-banner"></p>
     <div class="tiles">
-      <button class="tile maru" id="tile-maru" type="button">
-        <span class="tile-count hidden" id="count-maru">0</span>
-        <span class="shape">●</span><span class="symbol">○</span><span class="word">マル</span>
+      <button class="tile maru" id="tile-maru" type="button" aria-label="マル">
+        <span class="tile-count" id="count-maru">0人</span>
+        <span class="symbol">⭕️</span>
       </button>
-      <button class="tile batsu" id="tile-batsu" type="button">
-        <span class="tile-count hidden" id="count-batsu">0</span>
-        <span class="shape">▲</span><span class="symbol">×</span><span class="word">バツ</span>
+      <button class="tile batsu" id="tile-batsu" type="button" aria-label="バツ">
+        <span class="tile-count" id="count-batsu">0人</span>
+        <span class="symbol">❌</span>
       </button>
-    </div>
-    <div class="dist hidden" id="dist">
-      <div class="dist-row"><span class="sym">○</span>
-        <div class="dist-track"><div class="dist-fill maru" id="dist-maru"></div></div>
-        <span class="num" id="dist-maru-num">0人</span></div>
-      <div class="dist-row"><span class="sym">×</span>
-        <div class="dist-track"><div class="dist-fill batsu" id="dist-batsu"></div></div>
-        <span class="num" id="dist-batsu-num">0人</span></div>
     </div>
     <div class="roster">
       <div class="card"><h3>勝ち残り中</h3><ul id="roster-alive"></ul></div>
@@ -356,7 +362,7 @@
     </div>
   </section>
 
-  <footer>アメリカ横断ウルトラクイズの一次予選を模した、非公式のファンメイドクイズです。</footer>
+  <footer>アメリカ横断ウルトラクイズの一次予選を模した、非公式のファンメイドクイズです。効果音提供：オトロジック（https://otologic.jp）CC BY 4.0</footer>
 </div>
 <script>
 "use strict";
@@ -402,27 +408,35 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const colorFor = name => { let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0; return CHIP_COLORS[h%CHIP_COLORS.length]; };
 
-/* ===== 音 ===== */
-let soundOn = true, audioCtx = null;
-function beep(freq, dur=0.12, delay=0, type="sine", vol=0.16){
-  if(!soundOn) return;
+/* ===== 音（効果音サイト OtoLogic の音源、CC BY 4.0） ===== */
+const SE_FILES = {
+  click:   "https://otologic.jp/sounds/se/pre2/Quiz-Button01-2(Single).mp3",
+  join:    "https://otologic.jp/sounds/se/pre2/Quiz-Button01-2(Single).mp3",
+  question:"https://otologic.jp/sounds/se/pre2/Quiz-Question01-1(Dry).mp3",
+  correct: "https://otologic.jp/sounds/se/pre2/Quiz-Ding_Dong01-1(Short).mp3",
+  wrong:   "https://otologic.jp/sounds/se/pre2/Quiz-Buzzer01-1(Mid).mp3",
+  tick:    "https://otologic.jp/sounds/se/pre2/Quiz-Button01-2(Single).mp3",
+  fanfare: "https://otologic.jp/sounds/se/pre2/Phrase03-1.mp3"
+};
+let soundOn = true;
+const seCache = {};
+function playSE(name, volume=1){
+  if(!soundOn || !SE_FILES[name]) return;
   try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    const t = audioCtx.currentTime + delay;
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
-    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.02);
+    if(!seCache[name]){ seCache[name] = new Audio(encodeURI(SE_FILES[name])); seCache[name].preload = "auto"; }
+    const a = seCache[name].cloneNode();
+    a.volume = volume;
+    a.play().catch(()=>{});
   }catch(e){}
 }
 const sfx = {
-  click: () => beep(660,.07,0,"triangle"),
-  join:  () => { beep(880,.09); beep(1320,.12,.08); },
-  correct:() => { beep(784,.12); beep(988,.12,.11); beep(1319,.22,.22); },
-  wrong: () => { beep(220,.25,0,"sawtooth",.10); beep(165,.35,.16,"sawtooth",.10); },
-  tick:  () => beep(1046,.06,0,"square",.07),
-  fanfare:() => [523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.22,i*.16,"triangle",.18))
+  click:   () => playSE("click", .8),
+  join:    () => playSE("join", .8),
+  question:() => playSE("question", .9),
+  correct: () => playSE("correct", 1),
+  wrong:   () => playSE("wrong", 1),
+  tick:    () => playSE("tick", .45),
+  fanfare: () => playSE("fanfare", 1)
 };
 $("sound-btn").addEventListener("click", () => {
   soundOn = !soundOn;
@@ -432,11 +446,13 @@ $("sound-btn").addEventListener("click", () => {
 
 /* ===== 状態 ===== */
 let mode = null;            // "solo" | "host" | "guest"
+let matchKind = "room";     // "random" | "room" | "solo"
+let autoStartAt = 0;        // ランダムマッチ自動開始時刻（ホスト側）
 let myId = null, myName = "挑戦者", myRole = "player";
 let peer = null, hostConn = null;
 let lastState = null;       // 表示中のスナップショット
 let localDeadline = 0;      // 表示用カウントダウンの締切（ローカル時刻）
-let tickTimer = null, lastTickSec = -1, celebratedFor = -1;
+let tickTimer = null, lastTickSec = -1, celebratedFor = -1, lastQuestionKey = "";
 
 /* ホスト／ソロ側のエンジン */
 const H = {
@@ -444,7 +460,7 @@ const H = {
   players:new Map(),        // id -> {id,name,cpu,skill,alive,outAt,conn,left}
   spectators:new Map(),     // id -> {id,name,conn}
   converted:new Set(),      // 開始後参加で観戦になった人
-  questions:[], qIndex:0, answers:new Map(), deadline:0,
+  questions:[], qIndex:0, answers:new Map(), deadline:0, autoStartInMs:0,
   timers:[], round:0, winners:[], lastOut:[]
 };
 function hClearTimers(){ H.timers.forEach(clearTimeout); H.timers=[]; }
@@ -471,6 +487,11 @@ function engineAddCpu(n){
 }
 function engineStart(){
   hClearTimers();
+  autoStartAt = 0;
+  if(matchKind==="random"){
+    const fill = Math.max(0, Math.min(H.settings.cpu, 100 - H.players.size));
+    engineAddCpu(fill);
+  }
   H.round++;
   for(const p of H.players.values()){ p.alive=true; p.outAt=null; }
   H.winners=[]; H.lastOut=[];
@@ -543,13 +564,11 @@ function engineSkip(){
 /* スナップショット（見る人ごとに回答分布の見え方を変える） */
 function snapshotFor(viewerId){
   const q = H.questions[H.qIndex] || null;
-  const me = H.players.get(viewerId);
-  const iAmAlivePlayer = !!(me && me.alive);
   const counts = {1:0, 2:0};
   for(const c of H.answers.values()) counts[c]++;
-  const showCounts = H.phase!=="question" || !iAmAlivePlayer;
   return {
-    phase:H.phase, pin:H.pin, round:H.round,
+    phase:H.phase, pin:H.pin, round:H.round, kind:matchKind,
+    autoStartInMs:H.phase==="lobby"&&autoStartAt ? Math.max(0,autoStartAt-Date.now()) : 0,
     qIndex:H.qIndex, qTotal:H.questions.length || H.settings.questions,
     question:q ? q.q : null,
     correct:(H.phase==="reveal"||H.phase==="finished") && q ? q.a : null,
@@ -561,7 +580,7 @@ function snapshotFor(viewerId){
       choice:(H.phase==="reveal"||H.phase==="finished") ? (H.answers.get(p.id)||0) : 0
     })),
     spectators:[...H.spectators.values()].map(s=>s.name),
-    counts: showCounts ? counts : null,
+    counts,
     answeredCount:H.answers.size,
     myChoice:H.answers.get(viewerId) || 0,
     winners:H.winners, lastOut:H.lastOut,
@@ -597,9 +616,12 @@ function applyState(st){
 }
 function renderLobby(st){
   show("lobby");
-  $("pin-box").classList.toggle("hidden", mode==="solo" || !st.pin);
+  $("pin-box").classList.toggle("hidden", mode==="solo" || !st.pin || st.kind==="random");
+  $("random-box").classList.toggle("hidden", st.kind!=="random");
+  if(st.kind==="random")
+    $("random-countdown").textContent = Math.ceil((st.autoStartInMs||0)/1000);
   $("pin-display").textContent = st.pin || "------";
-  $("lobby-count").textContent = st.players.length + "人";
+  $("lobby-count").textContent = st.players.length + (st.kind==="random" ? " / 100人" : "人");
   $("lobby-chips").innerHTML = st.players.map(p=>chipHtml(p,myId)).join("") ||
     `<span class="note">まだ参加者がいません</span>`;
   $("lobby-spectators").textContent = st.spectators.length
@@ -618,6 +640,8 @@ function renderGame(st, prev){
   $("stat-alive").textContent = alive.length + "人";
   $("stat-answered").textContent = st.answeredCount + "人";
   $("q-meta").textContent = "第" + (st.qIndex+1) + "問" + (myRole==="spectator" || (me && !me.alive) ? "（観戦中）" : "");
+  const qKey = st.round + "-" + st.qIndex;
+  if(st.phase==="question" && qKey!==lastQuestionKey){ lastQuestionKey=qKey; sfx.question(); }
   $("question-text").textContent = st.question || "";
 
   const canAnswer = st.phase==="question" && me && me.alive && !st.myChoice;
@@ -628,19 +652,18 @@ function renderGame(st, prev){
     tile.classList.toggle("correct", st.phase==="reveal" && st.correct===choice);
     tile.classList.toggle("dim", st.phase==="reveal" && st.correct!==choice);
     const countEl = $(choice===1 ? "count-maru" : "count-batsu");
-    if(st.counts){ countEl.textContent = st.counts[choice] + "人"; countEl.classList.remove("hidden"); }
-    else countEl.classList.add("hidden");
+    countEl.textContent = (st.counts ? st.counts[choice] : 0) + "人";
   }
 
   const banner = $("phase-banner");
   banner.className = "phase-banner";
   if(st.phase==="question"){
-    if(myRole==="spectator") banner.textContent = "観戦中：回答の分布が見えています";
+    if(myRole==="spectator") banner.textContent = "観戦中です";
     else if(me && !me.alive) banner.textContent = "脱落しました。観戦中です";
     else if(st.myChoice) banner.textContent = "回答を受け付けました。発表を待っています";
     else banner.textContent = "○か×か、選んでください";
   }else{
-    const correctWord = st.correct===1 ? "○ マル" : "× バツ";
+    const correctWord = st.correct===1 ? "⭕️" : "❌";
     if(me && st.myChoice===st.correct){
       banner.textContent = "正解は " + correctWord + "。次の問題へ進みます";
       banner.classList.add("good");
@@ -657,15 +680,6 @@ function renderGame(st, prev){
     }
   }
 
-  const dist = $("dist");
-  if(st.counts){
-    dist.classList.remove("hidden");
-    const total = Math.max(1, st.counts[1]+st.counts[2]);
-    $("dist-maru").style.width = (st.counts[1]/total*100) + "%";
-    $("dist-batsu").style.width = (st.counts[2]/total*100) + "%";
-    $("dist-maru-num").textContent = st.counts[1] + "人";
-    $("dist-batsu-num").textContent = st.counts[2] + "人";
-  }else dist.classList.add("hidden");
 
   $("roster-alive").innerHTML = alive.map(p=>
     `<li style="background:${colorFor(p.name)}">${esc(p.name)}${p.cpu?" (CPU)":""}${st.phase==="question"&&p.answered?" ✓":""}</li>`).join("")
@@ -727,7 +741,7 @@ function startTicker(){
   if(tickTimer) return;
   tickTimer = setInterval(() => {
     if(lastState && (lastState.phase==="question"||lastState.phase==="reveal")) updateTimerDisplay();
-    if((mode==="host") && lastState && lastState.phase==="question") broadcast();
+    if(mode==="host" && lastState && (lastState.phase==="question" || (lastState.phase==="lobby" && matchKind==="random"))) broadcast();
   }, 500);
 }
 
@@ -772,7 +786,7 @@ function homeStatus(msg, err=false){
   el.textContent = msg; el.classList.toggle("err", err);
 }
 function setHomeBusy(busy){
-  for(const id of ["join-player-btn","join-spectator-btn","create-btn","solo-btn"])
+  for(const id of ["join-player-btn","join-spectator-btn","create-btn","solo-btn","random-btn"])
     $(id).disabled = busy;
 }
 function teardown(){
@@ -788,25 +802,25 @@ function leaveToHome(msg){
 
 function startSolo(){
   teardown();
-  mode="solo"; myRole="player"; myName=readName(); myId="me";
+  mode="solo"; matchKind="solo"; myRole="player"; myName=readName(); myId="me";
   const settings = readSettings();
   engineReset(settings, null);
   engineAddPlayer(myId, myName);
-  engineAddCpu(settings.cpu);
+  engineAddCpu(Math.min(settings.cpu, 99));
   sfx.click();
   engineStart();
 }
 
 function createRoom(attempt=0){
   if(attempt===0){ teardown(); setHomeBusy(true); homeStatus("部屋を作っています…"); }
-  mode="host"; myRole="player"; myName=readName(); myId="host";
+  mode="host"; matchKind="room"; myRole="player"; myName=readName(); myId="host";
   const settings = readSettings();
   const pin = String(Math.floor(100000 + Math.random()*900000));
   peer = new Peer(PEER_PREFIX + pin);
   peer.on("open", () => {
     engineReset(settings, pin);
     engineAddPlayer(myId, myName);
-    engineAddCpu(settings.cpu);
+    engineAddCpu(Math.min(settings.cpu, 99));
     setHomeBusy(false); homeStatus("");
     broadcast();
   });
@@ -833,16 +847,17 @@ function hostOnData(conn, data){
     const playerCount = H.players.size;
     if(!wantSpectator && H.phase==="lobby" && playerCount<100){
       const p = engineAddPlayer(conn.peer, name, conn);
-      conn.send({type:"welcome", id:conn.peer, role:"player", name:p.name});
+      conn.send({type:"welcome", id:conn.peer, role:"player", name:p.name, kind:matchKind});
     }else{
       if(H.spectators.size>=200){ conn.send({type:"full"}); conn.close(); return; }
       const s = { id:conn.peer, name:uniqueName(name), conn };
       H.spectators.set(conn.peer, s);
       if(!wantSpectator) H.converted.add(conn.peer);
-      conn.send({type:"welcome", id:conn.peer, role:"spectator", name:s.name});
+      conn.send({type:"welcome", id:conn.peer, role:"spectator", name:s.name, kind:matchKind, converted:!wantSpectator});
     }
     sfx.join();
     broadcast();
+    if(matchKind==="random" && H.phase==="lobby" && H.players.size>=100) engineStart();
   }else if(data.type==="answer"){
     engineAnswer(conn.peer, data.choice===1 ? 1 : 2);
   }
@@ -863,7 +878,7 @@ function joinRoom(role){
   teardown();
   setHomeBusy(true);
   homeStatus(role==="spectator" ? "観戦者として接続しています…" : "接続しています…");
-  mode="guest"; myRole=role; myName=readName();
+  mode="guest"; matchKind="room"; myRole=role; myName=readName();
   peer = new Peer();
   let settled = false;
   const fail = msg => { if(!settled){ settled=true; leaveToHome(""); homeStatus(msg, true); } };
@@ -875,7 +890,7 @@ function joinRoom(role){
       if(!data || typeof data!=="object") return;
       if(data.type==="welcome"){
         settled=true; clearTimeout(timeout);
-        myId=data.id; myRole=data.role; myName=data.name;
+        myId=data.id; myRole=data.role; myName=data.name; if(data.kind) matchKind=data.kind;
         setHomeBusy(false); homeStatus(""); sfx.join();
       }else if(data.type==="state"){
         applyState(data.state);
@@ -892,6 +907,91 @@ function joinRoom(role){
   peer.on("error", err => {
     if(err.type==="peer-unavailable") fail("そのPINの部屋が見つかりません。");
     else fail("接続できませんでした。通信環境を確認してください。");
+  });
+}
+
+/* ===== ランダムマッチ（上限100人） =====
+   時間帯ごとの待機ホストIDを使う。待機ホストがいなければ自分がホストになり、
+   60秒後（または100人到達時・ホストの開始操作時）に自動で始まる。 */
+function randomSlot(){ return Math.floor(Date.now()/60000); }
+function startRandom(){
+  teardown();
+  setHomeBusy(true);
+  homeStatus("ランダムマッチの相手を探しています…");
+  matchKind = "random"; myName = readName(); myRole = "player";
+  joinRandom(randomSlot(), 0);
+}
+function joinRandom(slot, attempt){
+  mode = "guest";
+  peer = new Peer();
+  let settled = false;
+  const becomeHost = () => {
+    if(settled) return; settled = true;
+    try{peer.destroy();}catch(e){}
+    hostRandom(slot, attempt);
+  };
+  const timer = setTimeout(becomeHost, 6000);
+  peer.on("open", () => {
+    hostConn = peer.connect(PEER_PREFIX + "random-" + slot, {reliable:true});
+    hostConn.on("open", () => hostConn.send({type:"join", name:myName, role:"player"}));
+    hostConn.on("data", data => {
+      if(!data || typeof data!=="object") return;
+      if(data.type==="welcome"){
+        if(data.converted){
+          // その枠は開始済み。次の枠へ移る
+          settled = true; clearTimeout(timer);
+          try{hostConn.close();}catch(e){}
+          try{peer.destroy();}catch(e){}
+          joinRandom(slot+1, 0);
+          return;
+        }
+        settled = true; clearTimeout(timer);
+        myId=data.id; myRole=data.role; myName=data.name; matchKind="random";
+        setHomeBusy(false); homeStatus(""); sfx.join();
+      }else if(data.type==="state"){
+        applyState(data.state);
+      }else if(data.type==="full"){
+        settled = true; clearTimeout(timer);
+        try{peer.destroy();}catch(e){}
+        joinRandom(slot+1, 0);
+      }
+    });
+    hostConn.on("close", () => {
+      if(settled && lastState) leaveToHome("ホストとの接続が切れました。");
+    });
+    hostConn.on("error", () => { clearTimeout(timer); becomeHost(); });
+  });
+  peer.on("error", err => {
+    clearTimeout(timer);
+    if(err.type==="peer-unavailable") becomeHost();
+    else if(!settled){ settled=true; leaveToHome(""); homeStatus("接続できませんでした。通信環境を確認してください。", true); }
+  });
+}
+function hostRandom(slot, attempt){
+  mode = "host"; myId = "host"; myRole = "player";
+  const settings = readSettings();
+  peer = new Peer(PEER_PREFIX + "random-" + slot);
+  peer.on("open", () => {
+    engineReset(settings, null);
+    engineAddPlayer(myId, myName);
+    autoStartAt = Date.now() + 60000;
+    hLater(() => { if(H.phase==="lobby") engineStart(); }, 60000);
+    setHomeBusy(false); homeStatus("");
+    broadcast();
+  });
+  peer.on("connection", conn => {
+    conn.on("data", data => hostOnData(conn, data));
+    conn.on("close", () => hostOnClose(conn));
+    conn.on("error", () => hostOnClose(conn));
+  });
+  peer.on("error", err => {
+    if(err.type==="unavailable-id" && attempt<3){
+      // 先に誰かがホストになった。その部屋へ参加する
+      try{peer.destroy();}catch(e){}
+      joinRandom(slot, attempt+1);
+    }else if(!lastState){
+      leaveToHome(""); homeStatus("ランダムマッチを開始できませんでした。もう一度お試しください。", true);
+    }
   });
 }
 
@@ -922,6 +1022,7 @@ $("join-player-btn").addEventListener("click", () => joinRoom("player"));
 $("join-spectator-btn").addEventListener("click", () => joinRoom("spectator"));
 $("join-pin").addEventListener("keydown", e => { if(e.key==="Enter") joinRoom("player"); });
 $("start-btn").addEventListener("click", () => { sfx.click(); engineStart(); });
+$("random-btn").addEventListener("click", () => startRandom());
 $("skip-btn").addEventListener("click", () => { sfx.click(); engineSkip(); });
 $("again-btn").addEventListener("click", () => { sfx.click(); engineStart(); });
 $("home-btn").addEventListener("click", () => leaveToHome(""));
